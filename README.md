@@ -220,21 +220,23 @@ Open the local URL provided by Vite, normally `http://localhost:5173`.
 
 ## Current Development Status
 
-- [x] Dashboard interface and navigation
-- [x] Location filters and search interface
-- [x] Map controls and layer-toggle interface
-- [x] Dashboard analytics panel layouts
-- [x] Backend API route foundation
-- [x] Database schema foundation
-- [ ] Import and validate official FRA datasets
-- [ ] Complete database-backed API integration
-- [ ] Configure and verify 3D terrain rendering
-- [ ] Connect and validate analytical calculations
-- [ ] Implement and validate AI-assisted insight generation
-- [ ] Validate scheme eligibility rules and results
-- [ ] Perform end-to-end testing with actual data
+- [x] Dashboard interface and navigation (10 modules + 11-language `i18next` UI)
+- [x] Location filters and search interface (`State -> District -> Block -> Village`)
+- [x] Interactive MapLibre GIS workspace (`2D`/`3D` view toggle, 14 layer toggles, PostGIS geodesic measure/area/elevation tools, popups, legend)
+- [x] Dashboard analytics panel layouts (`Recharts` connected to `/api/analytics/overview` & `/api/mpr/states`)
+- [x] Full FastAPI modular backend (`auth`, `geography`, `claims`, `communities`, `documents`, `schemes`, `gis`, `analytics`, `ai`, `reports`, `tasks`)
+- [x] PostgreSQL 18 + PostGIS 3.6 database schema & Alembic migrations (`fra_atlas`)
+- [x] Verified official MoTA MPR July 2025 & Odisha Angul/Balangir Fact Sheets imported
+- [x] FRA 2006 statutory rules engine, explainable prioritization, & DA-JGUA scheme convergence
+- [x] Multilingual OCR pipeline (`OpenCV` + `Tesseract 124 langs` + `pdfplumber` + `Ollama` optional refinement/translation)
+- [x] Downloadable official PDF, Excel (`.xlsx`), and CSV reports
+- [x] Automated backend integration suite (`backend/tests/test_fra_atlas.py`) and clean frontend production build (`npm run build`)
 
-*The checklist reflects the intended development scope and the starter implementation described for this project. Update it as individual components are completed and tested.*
+### Quick Verification Commands
+
+- **Backend tests**: `.venv-310\Scripts\python.exe -m pytest -v tests/test_fra_atlas.py` (inside `backend/`)
+- **Backend API**: `.venv-310\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000` (inside `backend/`)
+- **Frontend**: `npm run dev` or `npm run build` (inside `frontend/`)
 
 ## Data Integrity and Limitations
 

@@ -1,0 +1,405 @@
+{
+  "source_image": "debug_ocr\\page_3_table_straight.png",
+  "method": "corrected_image_fixed_coordinate_cell_ocr",
+  "status": "pending_review",
+  "database_imported": false,
+  "warning": "Coordinates are provisional. Check cell images and verify every value against the original PDF before any import.",
+  "rows": [
+    {
+      "row_index": 1,
+      "cells": {
+        "serial_number": "1",
+        "state_ut": "Andhra Pradesh",
+        "individual_claims_received": "285.098",
+        "community_claims_received": "37904",
+        "total_claims_received": "AO",
+        "individual_titles_distributed": "96",
+        "community_titles_distributed": "1 1",
+        "total_titles_distributed": "AIO",
+        "individual_land_acres": "",
+        "community_land_acres": "FA,",
+        "total_land_acres": ""
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 2,
+      "cells": {
+        "serial_number": "12",
+        "state_ut": "Assam",
+        "individual_claims_received": "148965",
+        "community_claims_received": "AR",
+        "total_claims_received": "1 4",
+        "individual_titles_distributed": "",
+        "community_titles_distributed": "",
+        "total_titles_distributed": "",
+        "individual_land_acres": "",
+        "community_land_acres": "M",
+        "total_land_acres": "EENODM"
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 3,
+      "cells": {
+        "serial_number": "3.C",
+        "state_ut": "Bihar",
+        "individual_claims_received": "T",
+        "community_claims_received": "T",
+        "total_claims_received": "..",
+        "individual_titles_distributed": "",
+        "community_titles_distributed": ".",
+        "total_titles_distributed": "",
+        "individual_land_acres": "",
+        "community_land_acres": "",
+        "total_land_acres": "INTA"
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 4,
+      "cells": {
+        "serial_number": "4",
+        "state_ut": "Chhatticoarh",
+        "individual_claims_received": "T00Q",
+        "community_claims_received": "CQ",
+        "total_claims_received": "",
+        "individual_titles_distributed": "",
+        "community_titles_distributed": "",
+        "total_titles_distributed": "",
+        "individual_land_acres": "",
+        "community_land_acres": "",
+        "total_land_acres": ""
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 5,
+      "cells": {
+        "serial_number": "",
+        "state_ut": "Gana -",
+        "individual_claims_received": "",
+        "community_claims_received": "",
+        "total_claims_received": "",
+        "individual_titles_distributed": "",
+        "community_titles_distributed": "",
+        "total_titles_distributed": "",
+        "individual_land_acres": "10 I4I,/1N",
+        "community_land_acres": "OF J,1UZ,99.",
+        "total_land_acres": "FP, 1U,U52,/26.56"
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 6,
+      "cells": {
+        "serial_number": "TT",
+        "state_ut": "Grtarat",
+        "individual_claims_received": "",
+        "community_claims_received": "",
+        "total_claims_received": "",
+        "individual_titles_distributed": "",
+        "community_titles_distributed": "",
+        "total_titles_distributed": "",
+        "individual_land_acres": "4,9U0.4.",
+        "community_land_acres": "15.00",
+        "total_land_acres": "1,525.11"
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 7,
+      "cells": {
+        "serial_number": "4",
+        "state_ut": "———",
+        "individual_claims_received": "",
+        "community_claims_received": "1",
+        "total_claims_received": "",
+        "individual_titles_distributed": "SM",
+        "community_titles_distributed": "S,7I52",
+        "total_titles_distributed": "LUS,J.",
+        "individual_land_acres": "4 160,446",
+        "community_land_acres": "65 1,240,68",
+        "total_land_acres": ".15 1,409,128.99"
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 8,
+      "cells": {
+        "serial_number": "F",
+        "state_ut": "",
+        "individual_claims_received": "",
+        "community_claims_received": "",
+        "total_claims_received": "",
+        "individual_titles_distributed": "FIO",
+        "community_titles_distributed": "L140",
+        "total_titles_distributed": "3U4",
+        "individual_land_acres": "138.84",
+        "community_land_acres": "62,677.24",
+        "total_land_acres": ". 62,816.08"
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 9,
+      "cells": {
+        "serial_number": "/",
+        "state_ut": "",
+        "individual_claims_received": "",
+        "community_claims_received": "",
+        "total_claims_received": "",
+        "individual_titles_distributed": "II,600",
+        "community_titles_distributed": "2,104",
+        "total_titles_distributed": "61,97",
+        "individual_land_acres": "153,395",
+        "community_land_acres": "86 103,758.5",
+        "total_land_acres": "7 257,154.83"
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 10,
+      "cells": {
+        "serial_number": "",
+        "state_ut": "",
+        "individual_claims_received": "",
+        "community_claims_received": "J",
+        "total_claims_received": "259,1/0",
+        "individual_titles_distributed": "15,595",
+        "community_titles_distributed": "1,345",
+        "total_titles_distributed": "16,70",
+        "individual_land_acres": "20,296.1",
+        "community_land_acres": "243,478.00",
+        "total_land_acres": "63,774.12"
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 11,
+      "cells": {
+        "serial_number": "",
+        "state_ut": "",
+        "individual_claims_received": "",
+        "community_claims_received": "L,ULS",
+        "total_claims_received": "49,409",
+        "individual_titles_distributed": "29,422",
+        "community_titles_distributed": "282",
+        "total_titles_distributed": "29,704",
+        "individual_land_acres": "38,810.5",
+        "community_land_acres": "8/788,651.2",
+        "total_land_acres": "5827,461.83"
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 12,
+      "cells": {
+        "serial_number": "",
+        "state_ut": "— aieek",
+        "individual_claims_received": "",
+        "community_claims_received": "42,10/",
+        "total_claims_received": "62/,5135",
+        "individual_titles_distributed": "266,901",
+        "community_titles_distributed": "27,976",
+        "total_titles_distributed": "294,87",
+        "individual_land_acres": "7903,533.",
+        "community_land_acres": "061,463,614",
+        "total_land_acres": ".46 2,367,147.52"
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 13,
+      "cells": {
+        "serial_number": "",
+        "state_ut": "———er",
+        "individual_claims_received": "II/,6F/",
+        "community_claims_received": "11,259",
+        "total_claims_received": "409,156",
+        "individual_titles_distributed": "199,667",
+        "community_titles_distributed": "8,668",
+        "total_titles_distributed": "208,3",
+        "individual_land_acres": "5461,491.",
+        "community_land_acres": "25 3,371,497",
+        "total_land_acres": "43 3,832,988.68"
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 14,
+      "cells": {
+        "serial_number": "L",
+        "state_ut": "—",
+        "individual_claims_received": "F352,95V0",
+        "community_claims_received": "35,843",
+        "total_claims_received": "768,373",
+        "individual_titles_distributed": "463,129",
+        "community_titles_distributed": "8,990",
+        "total_titles_distributed": "472,11",
+        "individual_land_acres": "9676,078.",
+        "community_land_acres": "86 763,729.0",
+        "total_land_acres": "0 1,439,807.86"
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 15,
+      "cells": {
+        "serial_number": "",
+        "state_ut": "Ndjastnan",
+        "individual_claims_received": "115,162",
+        "community_claims_received": "3,213",
+        "total_claims_received": "118,375",
+        "individual_titles_distributed": "49,215",
+        "community_titles_distributed": "2,551",
+        "total_titles_distributed": "51,766",
+        "individual_land_acres": "70,387.1",
+        "community_land_acres": "3 239,/63.9",
+        "total_land_acres": "5 310,151.13"
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 16,
+      "cells": {
+        "serial_number": "",
+        "state_ut": "tamil Naqdu",
+        "individual_claims_received": "33,119",
+        "community_claims_received": "1,548",
+        "total_claims_received": "134,667",
+        "individual_titles_distributed": "15,442",
+        "community_titles_distributed": "11,066",
+        "total_titles_distributed": "16,508",
+        "individual_land_acres": "22.104.8",
+        "community_land_acres": "60,468.77",
+        "total_land_acres": "9957357"
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 17,
+      "cells": {
+        "serial_number": "",
+        "state_ut": "'elangana",
+        "individual_claims_received": "651,822",
+        "community_claims_received": "3,427",
+        "total_claims_received": "655,249",
+        "individual_titles_distributed": "230,735",
+        "community_titles_distributed": "721",
+        "total_titles_distributed": "231,45",
+        "individual_land_acres": "5L669.689.",
+        "community_land_acres": "14 457663.1",
+        "total_land_acres": "/ 1177350322"
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 18,
+      "cells": {
+        "serial_number": "P47",
+        "state_ut": "Tripura",
+        "individual_claims_received": "200,557",
+        "community_claims_received": "164",
+        "total_claims_received": "200,721",
+        "individual_titles_distributed": "127,931",
+        "community_titles_distributed": "101",
+        "total_titles_distributed": "128,03",
+        "individual_land_acres": "1465197.",
+        "community_land_acres": "22 SS7AN",
+        "total_land_acres": "TETAE QQ"
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 19,
+      "cells": {
+        "serial_number": "15",
+        "state_ut": "Uttar Pradesh",
+        "individual_claims_received": "92,972",
+        "community_claims_received": "1,194",
+        "total_claims_received": "94,166",
+        "individual_titles_distributed": ", 22,537",
+        "community_titles_distributed": "893",
+        "total_titles_distributed": "23.430",
+        "individual_land_acres": "NA/NR",
+        "community_land_acres": "NIA/NR",
+        "total_land_acres": "TATA"
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 20,
+      "cells": {
+        "serial_number": "19",
+        "state_ut": "Utta rakhand",
+        "individual_claims_received": "3587",
+        "community_claims_received": "3,091",
+        "total_claims_received": "6,678",
+        "individual_titles_distributed": "184",
+        "community_titles_distributed": "TO",
+        "total_titles_distributed": "185",
+        "individual_land_acres": "A",
+        "community_land_acres": "",
+        "total_land_acres": ""
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 21,
+      "cells": {
+        "serial_number": "20",
+        "state_ut": "West Bengal",
+        "individual_claims_received": "131,962",
+        "community_claims_received": "10,119",
+        "total_claims_received": "142,081",
+        "individual_titles_distributed": ".A4A4",
+        "community_titles_distributed": "686",
+        "total_titles_distributed": "45120N",
+        "individual_land_acres": "9101/47",
+        "community_land_acres": "",
+        "total_land_acres": ""
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    },
+    {
+      "row_index": 22,
+      "cells": {
+        "serial_number": "21",
+        "state_ut": "Jammu & Kashmir",
+        "individual_claims_received": "33,233",
+        "community_claims_received": "12,857",
+        "total_claims_received": "46.090",
+        "individual_titles_distributed": "49",
+        "community_titles_distributed": "OSQ1",
+        "total_titles_distributed": "",
+        "individual_land_acres": "SO",
+        "community_land_acres": "",
+        "total_land_acres": ""
+      },
+      "review_status": "pending_review",
+      "database_imported": false
+    }
+  ]
+}

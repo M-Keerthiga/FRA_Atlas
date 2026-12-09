@@ -1,0 +1,970 @@
+[
+  {
+    "image": "row_03_col_00.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "ae",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "ae",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_03_col_01.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "J",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "J",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_03_col_02.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "| oer",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "| oer",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_03_col_03.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "[ee",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "[ee",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_03_col_04.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "| SO9 922",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "| SO9 922",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "| SO9 922",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_03_col_05.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "| <40,091 â€”",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "| <40,091 â€”",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "| <40,091 â€”",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_03_col_06.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "p bez",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "p bez",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "p bez",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_03_col_07.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "| 228,473",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "| 228,473",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "| 228,473",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_03_col_08.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "| 454,706",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "| 454,706",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "| 454,706",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_03_col_09.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "| 526,454",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "{526,454  â€”",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "{526,454  â€”",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_03_col_10.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "| 981,160.00",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "| 981,160.00",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "| 981,160.00",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_04_col_00.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "=",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "pa",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "pa",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_04_col_01.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "Pp",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "Pp",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_04_col_02.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "|e",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "|e",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_04_col_03.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "| oer",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "| oer",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "| oer",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_04_col_04.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "| A22/0A2",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "| A22/0A2",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "| A22/0A2",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_04_col_05.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "[24925",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "[24925",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "[24925",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_04_col_06.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "pLa77 0",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "pLa77 0",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_04_col_07.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "| 98,802",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "| 98,802",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "| 98,802",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_04_col_08.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "| NA/NR",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "|NA/NR",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "|NA/NR",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_04_col_09.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "| NA/NR",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "|NA/NR",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "|NA/NR",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_04_col_10.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "| NA/NR ;",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "|NA/NR",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "|NA/NR",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_05_col_00.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "a",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "a",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_05_col_01.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "pa",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "pa",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_05_col_02.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "ioe a",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "pr",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "pr",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_05_col_03.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "Ie",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "Ie",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_05_col_04.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "[O20",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "[O20",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "[O20",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_05_col_05.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "Jr7t",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "Jr7t",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_05_col_06.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "[9",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "[9",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_05_col_07.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "(192",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "(192",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_05_col_08.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "| 53.03",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "}53.03 |",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "}53.03 |",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_05_col_09.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "| 0.00",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "10.00 â€” |",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "10.00 â€” |",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_05_col_10.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "| 53 :",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "(5300",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "(5300",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_24_col_00.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "a",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "es",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "es",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_24_col_01.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "ee | =",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "â€”_â€”_______|",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "â€”_â€”_______|",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_24_col_02.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "ne",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "ene |",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "ene |",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_24_col_03.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "ERED |",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "ERED |",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "ERED |",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_24_col_04.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "9,290,020 |",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "2A 20NN\" |",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "2A 20NN\" |",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_24_col_05.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "2,991,199 |",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "2,991,199 |",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "2,991,199 |",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_24_col_06.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "121,863 |",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "121,863 |",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "121,863 |",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_24_col_07.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "2,513,062 |",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "2,513,062 |",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "2,513,062 |",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_24_col_08.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "5076618.04 |",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "5076618.04 |",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "5076618.04 |",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_24_col_09.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "18226536.98 |",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "18226536.98 = |",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "18226536.98 = |",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  },
+  {
+    "image": "row_24_col_10.png",
+    "candidates": [
+      {
+        "psm": 7,
+        "text": "23303155.02 |",
+        "error": null
+      },
+      {
+        "psm": 8,
+        "text": "23303155.02 |",
+        "error": null
+      },
+      {
+        "psm": 13,
+        "text": "23303155.02 |",
+        "error": null
+      }
+    ],
+    "review_status": "pending_review",
+    "database_imported": false
+  }
+]

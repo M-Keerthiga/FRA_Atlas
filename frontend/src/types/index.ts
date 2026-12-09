@@ -6,19 +6,34 @@ export interface HealthStatus {
   ollama_model: string | null;
 }
 
+export interface AssignedBlockItem {
+  id: number;
+  name: string;
+  district_id: number;
+  district_name?: string | null;
+  state_id?: number | null;
+  state_name?: string | null;
+  centroid_lat?: number | null;
+  centroid_lon?: number | null;
+}
+
 export interface AuthUser {
   id: number;
   username: string;
   email: string;
   full_name: string;
   role: string;
+  portal_type?: "super_admin" | "block_officer" | "viewer_applicant";
   designation?: string | null;
   department?: string | null;
+  contact_number?: string | null;
+  residential_address?: string | null;
   preferred_language: string;
   assigned_state_id?: number | null;
   assigned_district_id?: number | null;
   assigned_block_id?: number | null;
   assigned_village_id?: number | null;
+  assigned_blocks?: AssignedBlockItem[];
   is_active: boolean;
 }
 
@@ -95,10 +110,16 @@ export interface ClaimItem {
   claim_status: string;
   processing_stage: string;
   land_area_claimed_ha?: number | null;
+  area_unit?: string;
   area_habitation_ha?: number | null;
   area_cultivation_ha?: number | null;
   survey_number?: string | null;
   compartment_number?: string | null;
+  claim_description?: string | null;
+  location_description?: string | null;
+  contact_number?: string | null;
+  residential_address?: string | null;
+  gram_sabha_name?: string | null;
   latitude?: number | null;
   longitude?: number | null;
   boundary_verified?: boolean;
@@ -110,7 +131,14 @@ export interface ClaimItem {
   rejection_reason?: string | null;
   returned_reason?: string | null;
   missing_documents?: string[];
+  requested_documents?: string[];
   evidence_submitted?: string[];
+  field_verification_notes?: string | null;
+  field_verified_at?: string | null;
+  state_name?: string | null;
+  district_name?: string | null;
+  block_name?: string | null;
+  village_name?: string | null;
   priority_score?: number | null;
   priority_category?: string | null;
   priority_factors?: Array<{ factor: string; points: number; reason: string }> | null;
@@ -120,6 +148,44 @@ export interface ClaimItem {
   data_origin?: string;
   created_at?: string | null;
   updated_at?: string | null;
+}
+
+export interface ComplaintItem {
+  id: number;
+  complaint_number: string;
+  user_id: number;
+  claim_id?: number | null;
+  claim_number_ref?: string | null;
+  applicant_name: string;
+  contact_number?: string | null;
+  residential_address?: string | null;
+  state_id?: number | null;
+  state_name?: string | null;
+  district_id?: number | null;
+  district_name?: string | null;
+  block_id?: number | null;
+  block_name?: string | null;
+  village_id?: number | null;
+  village_name?: string | null;
+  category: string;
+  description: string;
+  status: string;
+  priority: string;
+  assigned_officer_id?: number | null;
+  assigned_officer_name?: string | null;
+  officer_remarks?: string | null;
+  resolution_notes?: string | null;
+  supporting_document_ids?: number[];
+  submission_date?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+  history?: Array<{
+    id: number;
+    from_status?: string | null;
+    to_status: string;
+    remarks?: string | null;
+    changed_at?: string | null;
+  }>;
 }
 
 export interface MprStateRow {

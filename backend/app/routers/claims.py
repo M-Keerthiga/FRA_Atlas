@@ -15,6 +15,7 @@ from app.core.security import (
     can_view_sensitive_pii,
     enforce_claim_geo_scope,
     get_optional_user,
+    get_user_assigned_block_ids,
     mask_name,
     record_audit_log,
     require_roles,
@@ -36,11 +37,13 @@ from app.schemas import (
     ClaimCreateRequest,
     ClaimStageTransitionRequest,
     ClaimUpdateRequest,
+    FieldVerificationRequest,
     FraRuleCreateRequest,
     PriorityOverrideRequest,
 )
 from app.services.fra_rules_engine import evaluate_claim_against_rules
 from app.services.prioritization_engine import compute_claim_priority
+from app.services.realtime import realtime_hub
 from app.services.scheme_engine import match_schemes_for_claim
 
 router = APIRouter(tags=["claims"])
@@ -56,6 +59,9 @@ def _serialize_claim(claim: FraClaim, show_pii: bool) -> dict[str, Any]:
         "father_or_mother_name": (
             claim.father_or_mother_name if show_pii else mask_name(claim.father_or_mother_name)
         ),
+        "contact_number": claim.contact_number if show_pii else None,
+        "residential_address": claim.residential_address if show_pii else None,
+        "gram_sabha_name": claim.gram_sabha_name,
         "household_id": claim.household_id if show_pii else None,
         "claimant_category": claim.claimant_category,
         "tribe_or_community": claim.tribe_or_community,
@@ -74,10 +80,13 @@ def _serialize_claim(claim: FraClaim, show_pii: bool) -> dict[str, Any]:
         "claim_status": claim.claim_status,
         "processing_stage": claim.processing_stage,
         "land_area_claimed_ha": float(claim.land_area_claimed_ha) if claim.land_area_claimed_ha is not None else None,
+        "area_unit": claim.area_unit or "ha",
         "area_habitation_ha": float(claim.area_habitation_ha) if claim.area_habitation_ha is not None else None,
         "area_cultivation_ha": float(claim.area_cultivation_ha) if claim.area_cultivation_ha is not None else None,
         "survey_number": claim.survey_number,
         "compartment_number": claim.compartment_number,
+        "claim_description": claim.claim_description,
+        "location_description": claim.location_description,
         "latitude": claim.latitude,
         "longitude": claim.longitude,
         "boundary_verified": claim.boundary_verified,
@@ -89,7 +98,10 @@ def _serialize_claim(claim: FraClaim, show_pii: bool) -> dict[str, Any]:
         "rejection_reason": claim.rejection_reason,
         "returned_reason": claim.returned_reason,
         "missing_documents": claim.missing_documents or [],
+        "requested_documents": claim.requested_documents or [],
         "evidence_submitted": claim.evidence_submitted or [],
+        "field_verification_notes": claim.field_verification_notes,
+        "field_verified_at": claim.field_verified_at.isoformat() if claim.field_verified_at else None,
         "priority_score": claim.priority_score,
         "priority_category": claim.priority_category,
         "priority_factors": claim.priority_factors_json,
@@ -97,6 +109,7 @@ def _serialize_claim(claim: FraClaim, show_pii: bool) -> dict[str, Any]:
         "priority_override_reason": claim.priority_override_reason,
         "officer_remarks": claim.officer_remarks,
         "data_origin": claim.data_origin,
+        "created_by_user_id": claim.created_by_user_id,
         "pii_masked": not show_pii,
         "created_at": claim.created_at.isoformat() if claim.created_at else None,
         "updated_at": claim.updated_at.isoformat() if claim.updated_at else None,
@@ -116,8 +129,13 @@ def list_claims(
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_optional_user),
 ) -> dict[str, Any]:
+    if current_user and current_user.role == "block_officer" and block_id is not None:
+        allowed_blocks = get_user_assigned_block_ids(db, current_user)
+        if block_id not in allowed_blocks:
+            raise HTTPException(status_code=403, detail="Access denied: requested block is not assigned to this officer.")
+
     q = db.query(FraClaim)
-    q = apply_claim_geo_filter(q, FraClaim, current_user)
+    q = apply_claim_geo_filter(q, FraClaim, current_user, db=db)
     if state_id:
         q = q.filter(FraClaim.state_id == state_id)
     if district_id:
@@ -141,6 +159,7 @@ def list_claims(
     return {
         "items": [_serialize_claim(c, show_pii) for c in claims],
         "count": len(claims),
+        "total": len(claims),
         "pii_masked": not show_pii,
     }
 
@@ -161,6 +180,10 @@ def create_claim(
         raise HTTPException(status_code=403, detail="Cannot create claim outside assigned state.")
     if current_user.assigned_district_id and payload.district_id != current_user.assigned_district_id:
         raise HTTPException(status_code=403, detail="Cannot create claim outside assigned district.")
+    if current_user.role == "block_officer":
+        allowed_blocks = get_user_assigned_block_ids(db, current_user)
+        if not payload.block_id or payload.block_id not in allowed_blocks:
+            raise HTTPException(status_code=403, detail="Cannot create claim outside assigned block(s).")
 
     lat = payload.latitude
     lon = payload.longitude
@@ -250,6 +273,17 @@ def create_claim(
     db.commit()
     db.refresh(claim)
 
+    realtime_hub.publish_from_sync({
+        "event": "claim_created",
+        "entity_id": claim.id,
+        "claim_number": claim.claim_number,
+        "state_id": claim.state_id,
+        "district_id": claim.district_id,
+        "block_id": claim.block_id,
+        "target_user_id": claim.created_by_user_id,
+        "message": f"New {claim.claim_type} claim {claim.claim_number} submitted.",
+    })
+
     return {
         "claim": _serialize_claim(claim, show_pii=True),
         "rules_evaluation": rules_eval,
@@ -266,7 +300,7 @@ def prioritization_queue(
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_optional_user),
 ) -> dict[str, Any]:
-    q = apply_claim_geo_filter(db.query(FraClaim), FraClaim, current_user)
+    q = apply_claim_geo_filter(db.query(FraClaim), FraClaim, current_user, db=db)
     if state_id:
         q = q.filter(FraClaim.state_id == state_id)
     if district_id:
@@ -294,7 +328,7 @@ def get_claim_detail(
     if not claim:
         raise HTTPException(status_code=404, detail="Claim not found.")
     if current_user:
-        enforce_claim_geo_scope(claim, current_user)
+        enforce_claim_geo_scope(claim, current_user, db=db)
 
     show_pii = can_view_sensitive_pii(current_user)
     history = [
@@ -362,7 +396,7 @@ def update_claim(
     claim = db.query(FraClaim).filter(FraClaim.id == claim_id).first()
     if not claim:
         raise HTTPException(status_code=404, detail="Claim not found.")
-    enforce_claim_geo_scope(claim, current_user)
+    enforce_claim_geo_scope(claim, current_user, db=db)
 
     for field, val in payload.model_dump(exclude_unset=True).items():
         setattr(claim, field, val)
@@ -377,6 +411,13 @@ def update_claim(
     )
     db.commit()
     db.refresh(claim)
+    realtime_hub.publish_from_sync({
+        "event": "claim_updated",
+        "entity_id": claim.id,
+        "claim_number": claim.claim_number,
+        "block_id": claim.block_id,
+        "target_user_id": claim.created_by_user_id,
+    })
     return {"claim": _serialize_claim(claim, show_pii=True)}
 
 
@@ -391,7 +432,7 @@ def transition_claim_stage(
     claim = db.query(FraClaim).filter(FraClaim.id == claim_id).first()
     if not claim:
         raise HTTPException(status_code=404, detail="Claim not found.")
-    enforce_claim_geo_scope(claim, current_user)
+    enforce_claim_geo_scope(claim, current_user, db=db)
 
     if payload.to_status in ("approved", "rejected") and current_user.role not in DECISION_ROLES:
         raise HTTPException(
@@ -446,6 +487,18 @@ def transition_claim_stage(
         )
     )
 
+    if claim.created_by_user_id:
+        db.add(
+            Notification(
+                user_id=claim.created_by_user_id,
+                title=f"Claim {claim.claim_number} Status Updated",
+                message=f"Moved from {old_status} to {claim.claim_status} ({claim.processing_stage}).",
+                category="verification_due",
+                entity_type="claim",
+                entity_id=str(claim.id),
+            )
+        )
+
     compute_claim_priority(db, claim, persist=True)
     match_schemes_for_claim(db, claim, persist=True)
     record_audit_log(
@@ -454,6 +507,130 @@ def transition_claim_stage(
     )
     db.commit()
     db.refresh(claim)
+    realtime_hub.publish_from_sync({
+        "event": "claim_updated",
+        "entity_id": claim.id,
+        "claim_number": claim.claim_number,
+        "claim_status": claim.claim_status,
+        "block_id": claim.block_id,
+        "target_user_id": claim.created_by_user_id,
+        "message": f"Claim {claim.claim_number} transitioned to {claim.claim_status}.",
+    })
+    return {"claim": _serialize_claim(claim, show_pii=True)}
+
+
+@router.post("/api/claims/{claim_id}/field-verification")
+def record_field_verification(
+    claim_id: int,
+    payload: FieldVerificationRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(*WRITE_ROLES)),
+) -> dict[str, Any]:
+    from datetime import datetime, timezone
+
+    claim = db.query(FraClaim).filter(FraClaim.id == claim_id).first()
+    if not claim:
+        raise HTTPException(status_code=404, detail="Claim not found.")
+    enforce_claim_geo_scope(claim, current_user, db=db)
+
+    if payload.to_status in ("approved", "rejected") and current_user.role not in DECISION_ROLES:
+        raise HTTPException(
+            status_code=403,
+            detail="Block Officers cannot unilaterally issue final DLC approve/reject orders; forward to SDLC/DLC instead.",
+        )
+
+    claim.field_verification_notes = payload.field_verification_notes.strip()
+    claim.field_verified_at = datetime.now(timezone.utc)
+    claim.field_verified_by_user_id = current_user.id
+    if payload.officer_remarks is not None:
+        claim.officer_remarks = payload.officer_remarks.strip()
+    if payload.boundary_verified is not None:
+        claim.boundary_verified = payload.boundary_verified
+    if payload.requested_documents is not None:
+        claim.requested_documents = payload.requested_documents
+        existing_missing = list(claim.missing_documents or [])
+        for doc_req in payload.requested_documents:
+            if doc_req not in existing_missing:
+                existing_missing.append(doc_req)
+        claim.missing_documents = existing_missing
+
+    old_status = claim.claim_status
+    old_stage = claim.processing_stage
+    if payload.to_status:
+        default_stage_map = {
+            "under_verification": "frc_filed",
+            "pending_gram_sabha": "gram_sabha",
+            "pending_sdlc": "sdlc",
+            "pending_dlc": "dlc",
+            "returned_for_correction": "gram_sabha",
+        }
+        claim.claim_status = payload.to_status
+        claim.processing_stage = payload.to_stage or default_stage_map.get(payload.to_status, old_stage)
+        if payload.to_status == "pending_sdlc":
+            claim.verification_status = "verified"
+            claim.gram_sabha_recommendation = claim.gram_sabha_recommendation or "Verified & forwarded by Block Officer"
+        elif payload.to_status == "returned_for_correction":
+            claim.returned_reason = payload.officer_remarks or payload.field_verification_notes
+    else:
+        if claim.claim_status == "submitted":
+            claim.claim_status = "under_verification"
+        claim.verification_status = "verified" if not payload.requested_documents else "pending_documents"
+
+    db.add(
+        ClaimStageHistory(
+            claim_id=claim.id,
+            from_status=old_status,
+            to_status=claim.claim_status,
+            from_stage=old_stage,
+            to_stage=claim.processing_stage,
+            remarks=f"Field Verification: {claim.field_verification_notes}" + (
+                f" | Requested docs: {', '.join(payload.requested_documents)}" if payload.requested_documents else ""
+            ),
+            changed_by_user_id=current_user.id,
+        )
+    )
+
+    if claim.created_by_user_id:
+        msg = f"Field verification recorded on {claim.claim_number}."
+        if payload.requested_documents:
+            msg += f" Additional documents requested: {', '.join(payload.requested_documents)}"
+        db.add(
+            Notification(
+                user_id=claim.created_by_user_id,
+                title=f"Update on Claim {claim.claim_number}",
+                message=msg,
+                category="missing_docs" if payload.requested_documents else "verification_due",
+                entity_type="claim",
+                entity_id=str(claim.id),
+            )
+        )
+
+    compute_claim_priority(db, claim, persist=True)
+    record_audit_log(
+        db,
+        user=current_user,
+        action="field_verification",
+        entity_type="claim",
+        entity_id=claim.id,
+        details={
+            "to_status": claim.claim_status,
+            "requested_documents": payload.requested_documents or [],
+            "boundary_verified": claim.boundary_verified,
+        },
+        request=request,
+    )
+    db.commit()
+    db.refresh(claim)
+    realtime_hub.publish_from_sync({
+        "event": "claim_updated",
+        "entity_id": claim.id,
+        "claim_number": claim.claim_number,
+        "claim_status": claim.claim_status,
+        "block_id": claim.block_id,
+        "target_user_id": claim.created_by_user_id,
+        "message": f"Field verification updated for {claim.claim_number}.",
+    })
     return {"claim": _serialize_claim(claim, show_pii=True)}
 
 
@@ -467,7 +644,7 @@ def run_claim_evaluation(
     claim = db.query(FraClaim).filter(FraClaim.id == claim_id).first()
     if not claim:
         raise HTTPException(status_code=404, detail="Claim not found.")
-    enforce_claim_geo_scope(claim, current_user)
+    enforce_claim_geo_scope(claim, current_user, db=db)
     rules_eval = evaluate_claim_against_rules(db, claim, persist=True)
     priority_res = compute_claim_priority(db, claim, persist=True)
     scheme_res = match_schemes_for_claim(db, claim, persist=True)
@@ -487,7 +664,7 @@ def override_claim_priority(
     claim = db.query(FraClaim).filter(FraClaim.id == claim_id).first()
     if not claim:
         raise HTTPException(status_code=404, detail="Claim not found.")
-    enforce_claim_geo_scope(claim, current_user)
+    enforce_claim_geo_scope(claim, current_user, db=db)
 
     claim.priority_override_score = payload.override_score
     claim.priority_override_reason = payload.reason.strip()
@@ -510,7 +687,7 @@ def delete_claim(
     claim = db.query(FraClaim).filter(FraClaim.id == claim_id).first()
     if not claim:
         raise HTTPException(status_code=404, detail="Claim not found.")
-    enforce_claim_geo_scope(claim, current_user)
+    enforce_claim_geo_scope(claim, current_user, db=db)
     db.delete(claim)
     record_audit_log(db, user=current_user, action="delete_claim", entity_type="claim", entity_id=claim_id, request=request)
     db.commit()

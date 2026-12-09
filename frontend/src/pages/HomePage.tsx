@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api } from "../services/api";
+import { useAuth } from "../contexts/AuthContext";
+import { useRealtime } from "../contexts/RealtimeContext";
 import { DashboardSummary, MprStateRow } from "../types";
 
 interface DataSourceRow {
@@ -26,9 +28,12 @@ interface DataSourceRow {
 }
 
 export const HomePage: React.FC = () => {
+  const { isAdmin } = useAuth();
+  const { claimsVersion, complaintsVersion, adminVersion } = useRealtime();
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [mprRows, setMprRows] = useState<MprStateRow[]>([]);
   const [sources, setSources] = useState<DataSourceRow[]>([]);
+  const [adminKpis, setAdminKpis] = useState<Record<string, number> | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -47,7 +52,14 @@ export const HomePage: React.FC = () => {
         setSources(dRes.data.items || []);
       })
       .finally(() => setLoading(false));
-  }, []);
+
+    if (isAdmin) {
+      api
+        .get<{ kpis: Record<string, number> }>("/api/admin/overview")
+        .then((r) => setAdminKpis(r.data.kpis || null))
+        .catch(() => {});
+    }
+  }, [isAdmin, claimsVersion, complaintsVersion, adminVersion]);
 
   const mpr = summary?.mpr_summary;
 
@@ -195,6 +207,42 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {isAdmin && adminKpis && (
+        <div className="panel" style={{ borderColor: "rgba(0,214,181,0.35)" }}>
+          <div className="panel-header">
+            <div className="panel-title">
+              <ShieldCheck size={16} color="#00d6b5" />
+              <span>Live Portal Synchronization & Officer Monitoring (Super Admin)</span>
+            </div>
+            <Link to="/admin" className="btn btn-primary btn-sm">
+              Manage Officers, Blocks & Grievances <ArrowRight size={13} />
+            </Link>
+          </div>
+          <div className="kpi-grid">
+            <div className="kpi-card">
+              <div className="kpi-label">Live IFR / CFR Claims</div>
+              <div className="kpi-value">{adminKpis.ifr_claims ?? 0} / {adminKpis.cfr_claims ?? 0}</div>
+              <div className="kpi-sub">Total Live: {adminKpis.total_claims ?? 0}</div>
+            </div>
+            <div className="kpi-card">
+              <div className="kpi-label">Citizen Portal Submissions</div>
+              <div className="kpi-value" style={{ color: "#22d3ee" }}>{adminKpis.applicant_submissions ?? 0}</div>
+              <div className="kpi-sub">Pending Verification: {adminKpis.pending_verification ?? 0}</div>
+            </div>
+            <div className="kpi-card">
+              <div className="kpi-label">Open Complaints / Grievances</div>
+              <div className="kpi-value" style={{ color: "#f59e0b" }}>{adminKpis.complaints_open ?? 0}</div>
+              <div className="kpi-sub">Total Grievances: {adminKpis.complaints_total ?? 0}</div>
+            </div>
+            <div className="kpi-card">
+              <div className="kpi-label">Delayed (&gt;30 Days) & Tasks</div>
+              <div className="kpi-value" style={{ color: "#ef4444" }}>{adminKpis.delayed_applications ?? 0}</div>
+              <div className="kpi-sub">Pending Officer Tasks: {adminKpis.pending_tasks ?? 0}</div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="panel">
         <div className="panel-header">

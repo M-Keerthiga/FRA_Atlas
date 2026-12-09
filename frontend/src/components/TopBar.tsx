@@ -5,6 +5,7 @@ import {
   BarChart3,
   Bell,
   BookOpen,
+  Building2,
   CheckSquare,
   ChevronDown,
   Compass,
@@ -16,12 +17,14 @@ import {
   Map as MapIcon,
   MoreHorizontal,
   ScanText,
+  Shield,
   ShieldCheck,
   Trees,
   Users,
 } from "lucide-react";
 import { SUPPORTED_LANGUAGES } from "../i18n";
 import { useAuth } from "../contexts/AuthContext";
+import { useRealtime } from "../contexts/RealtimeContext";
 import { api } from "../services/api";
 
 interface NotificationRow {
@@ -40,7 +43,8 @@ interface TopBarProps {
 export const TopBar: React.FC<TopBarProps> = ({ onOpenLogin }) => {
   const { t, i18n } = useTranslation();
   const location = useLocation();
-  const { user, logout } = useAuth();
+  const { user, portalType, isAdmin, logout } = useAuth();
+  const { connected, claimsVersion, complaintsVersion, tasksVersion } = useRealtime();
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifications, setNotifications] = useState<NotificationRow[]>([]);
   const [showNotifs, setShowNotifs] = useState(false);
@@ -60,7 +64,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenLogin }) => {
 
   useEffect(() => {
     loadNotifications();
-  }, [user?.id]);
+  }, [user?.id, claimsVersion, complaintsVersion, tasksVersion]);
 
   const markRead = async (id: number) => {
     try {
@@ -76,21 +80,47 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenLogin }) => {
     localStorage.setItem("fra_atlas_lang", lang);
   };
 
-  const primaryNavItems = [
-    { to: "/", label: t("nav.home"), icon: Home },
-    { to: "/atlas", label: t("nav.atlas"), icon: MapIcon },
-    { to: "/communities", label: t("nav.communities"), icon: Users },
-    { to: "/claims", label: t("nav.claims"), icon: FileText },
-    { to: "/forms", label: t("nav.forms"), icon: Compass },
-    { to: "/digitization", label: t("nav.digitization"), icon: ScanText },
-  ];
+  const primaryNavItems =
+    portalType === "block_officer"
+      ? [
+          { to: "/block-portal", label: "Block Portal", icon: Building2 },
+          { to: "/atlas", label: t("nav.atlas"), icon: MapIcon },
+          { to: "/claims", label: t("nav.claims"), icon: FileText },
+          { to: "/forms", label: t("nav.forms"), icon: Compass },
+          { to: "/tasks", label: t("nav.tasks"), icon: CheckSquare },
+        ]
+      : portalType === "viewer_applicant"
+      ? [
+          { to: "/portal", label: "Citizen Portal", icon: Users },
+          { to: "/", label: t("nav.home"), icon: Home },
+          { to: "/atlas", label: t("nav.atlas"), icon: MapIcon },
+          { to: "/guidance", label: t("nav.guidance"), icon: BookOpen },
+          { to: "/reports", label: t("nav.reports"), icon: FileSpreadsheet },
+        ]
+      : [
+          { to: "/", label: t("nav.home"), icon: Home },
+          { to: "/atlas", label: t("nav.atlas"), icon: MapIcon },
+          { to: "/communities", label: t("nav.communities"), icon: Users },
+          { to: "/claims", label: t("nav.claims"), icon: FileText },
+          { to: "/forms", label: t("nav.forms"), icon: Compass },
+          { to: "/digitization", label: t("nav.digitization"), icon: ScanText },
+        ];
 
-  const secondaryNavItems = [
-    { to: "/guidance", label: t("nav.guidance"), icon: BookOpen },
-    { to: "/analytics", label: t("nav.analytics"), icon: BarChart3 },
-    { to: "/reports", label: t("nav.reports"), icon: FileSpreadsheet },
-    { to: "/tasks", label: t("nav.tasks"), icon: CheckSquare },
-  ];
+  const secondaryNavItems =
+    portalType === "block_officer"
+      ? [
+          { to: "/guidance", label: t("nav.guidance"), icon: BookOpen },
+          { to: "/reports", label: t("nav.reports"), icon: FileSpreadsheet },
+        ]
+      : portalType === "viewer_applicant"
+      ? []
+      : [
+          ...(isAdmin ? [{ to: "/admin", label: "Admin", icon: Shield }] : []),
+          { to: "/guidance", label: t("nav.guidance"), icon: BookOpen },
+          { to: "/analytics", label: t("nav.analytics"), icon: BarChart3 },
+          { to: "/reports", label: t("nav.reports"), icon: FileSpreadsheet },
+          { to: "/tasks", label: t("nav.tasks"), icon: CheckSquare },
+        ];
 
   const isSecondaryActive = secondaryNavItems.some(
     (item) => location.pathname === item.to || location.pathname.startsWith(`${item.to}/`)
@@ -142,59 +172,74 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenLogin }) => {
         })}
 
         {/* More dropdown for intermediate screens */}
-        <div className="nav-more-wrapper">
-          <button
-            type="button"
-            className={`nav-link ${isSecondaryActive ? "active" : ""}`}
-            onClick={() => setMoreOpen((v) => !v)}
-            style={{ cursor: "pointer", background: "none" }}
-            aria-expanded={moreOpen}
-            aria-label="More navigation links"
-          >
-            <MoreHorizontal size={14} />
-            <span>More</span>
-            <ChevronDown size={11} style={{ opacity: 0.7 }} />
-          </button>
-
-          {moreOpen && (
-            <div
-              className="panel"
-              style={{
-                position: "absolute",
-                top: 36,
-                right: 0,
-                width: 190,
-                zIndex: 60,
-                display: "flex",
-                flexDirection: "column",
-                gap: 4,
-                padding: 6,
-                boxShadow: "0 10px 24px rgba(0,0,0,0.5)",
-              }}
+        {secondaryNavItems.length > 0 && (
+          <div className="nav-more-wrapper">
+            <button
+              type="button"
+              className={`nav-link ${isSecondaryActive ? "active" : ""}`}
+              onClick={() => setMoreOpen((v) => !v)}
+              style={{ cursor: "pointer", background: "none" }}
+              aria-expanded={moreOpen}
+              aria-label="More navigation links"
             >
-              {secondaryNavItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setMoreOpen(false)}
-                    className={({ isActive }) =>
-                      `nav-link ${isActive ? "active" : ""}`
-                    }
-                    style={{ width: "100%", justifyContent: "flex-start" }}
-                  >
-                    <Icon size={14} />
-                    <span>{item.label}</span>
-                  </NavLink>
-                );
-              })}
-            </div>
-          )}
-        </div>
+              <MoreHorizontal size={14} />
+              <span>More</span>
+              <ChevronDown size={11} style={{ opacity: 0.7 }} />
+            </button>
+
+            {moreOpen && (
+              <div
+                className="panel"
+                style={{
+                  position: "absolute",
+                  top: 36,
+                  right: 0,
+                  width: 190,
+                  zIndex: 60,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 4,
+                  padding: 6,
+                  boxShadow: "0 10px 24px rgba(0,0,0,0.5)",
+                }}
+              >
+                {secondaryNavItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      onClick={() => setMoreOpen(false)}
+                      className={({ isActive }) =>
+                        `nav-link ${isActive ? "active" : ""}`
+                      }
+                      style={{ width: "100%", justifyContent: "flex-start" }}
+                    >
+                      <Icon size={14} />
+                      <span>{item.label}</span>
+                    </NavLink>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
       </nav>
 
       <div className="topbar-right">
+        {user && (
+          <span
+            title={connected ? "Real-time sync connected" : "Connecting real-time sync..."}
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: "50%",
+              background: connected ? "#10b981" : "#f59e0b",
+              boxShadow: connected ? "0 0 8px #10b981" : "none",
+              display: "inline-block",
+            }}
+          />
+        )}
         <select
           className="lang-select"
           aria-label="Interface language"

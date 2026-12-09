@@ -13,8 +13,10 @@ from .routers.auth import router as auth_router
 from .routers.claims import router as claims_router
 from .routers.communities import router as communities_router
 from .routers.documents import router as documents_router
+from .routers.events import router as events_router
 from .routers.geography import router as geography_router
 from .routers.gis import router as gis_router
+from .routers.portals import router as portals_router
 from .routers.reports import router as reports_router
 from .routers.schemes import router as schemes_router
 from .routers.tasks import router as tasks_router
@@ -51,6 +53,8 @@ app.include_router(analytics_router)
 app.include_router(ai_router)
 app.include_router(reports_router)
 app.include_router(tasks_router)
+app.include_router(portals_router)
+app.include_router(events_router)
 
 
 @app.get("/api/health", response_model=HealthResponse)

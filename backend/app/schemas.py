@@ -54,6 +54,15 @@ class RegisterUserRequest(BaseModel):
     assigned_village_id: int | None = None
 
 
+class UserBlockSummary(BaseModel):
+    id: int
+    name: str
+    district_id: int
+    district_name: str | None = None
+    state_id: int | None = None
+    state_name: str | None = None
+
+
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -62,14 +71,117 @@ class UserOut(BaseModel):
     email: str
     full_name: str
     role: str
+    portal_type: str = "viewer_applicant"
     designation: str | None = None
     department: str | None = None
+    contact_number: str | None = None
+    residential_address: str | None = None
     preferred_language: str
     assigned_state_id: int | None = None
     assigned_district_id: int | None = None
     assigned_block_id: int | None = None
     assigned_village_id: int | None = None
+    assigned_blocks: list[UserBlockSummary] = Field(default_factory=list)
     is_active: bool
+
+
+class ApplicantRegisterRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=60)
+    email: str
+    full_name: str = Field(min_length=2)
+    password: str = Field(min_length=6)
+    contact_number: str | None = None
+    residential_address: str | None = None
+    preferred_language: str = "en"
+
+
+class OfficerCreateRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=60)
+    email: str
+    full_name: str = Field(min_length=2)
+    password: str = Field(min_length=6)
+    role: str = "block_officer"
+    designation: str | None = None
+    department: str | None = None
+    contact_number: str | None = None
+    block_ids: list[int] = Field(default_factory=list)
+    assigned_state_id: int | None = None
+    assigned_district_id: int | None = None
+
+
+class OfficerBlockAssignRequest(BaseModel):
+    block_ids: list[int]
+
+
+class UserStatusRequest(BaseModel):
+    is_active: bool
+
+
+class ApplicantClaimCreateRequest(BaseModel):
+    claim_type: str = Field(pattern="^(IFR|CR|CFR)$")
+    applicant_name: str = Field(min_length=2)
+    father_or_mother_name: str | None = None
+    spouse_name: str | None = None
+    contact_number: str = Field(min_length=6)
+    residential_address: str = Field(min_length=4)
+    claimant_category: str = "FDST"
+    tribe_or_community: str | None = None
+    gram_sabha_name: str | None = None
+    state_id: int
+    district_id: int
+    block_id: int
+    village_id: int | None = None
+    area_claimed: float = Field(gt=0)
+    area_unit: str = Field(default="ha", pattern="^(ha|acres|sq_m)$")
+    location_description: str | None = None
+    claim_description: str = Field(min_length=5)
+    survey_number: str | None = None
+    compartment_number: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    occupied_before_cutoff: bool = True
+    evidence_submitted: list[str] = Field(default_factory=list)
+    document_ids: list[int] = Field(default_factory=list)
+
+
+class ApplicantCorrectionRequest(BaseModel):
+    remarks: str | None = None
+    evidence_submitted: list[str] = Field(default_factory=list)
+    document_ids: list[int] = Field(default_factory=list)
+    claim_description: str | None = None
+    survey_number: str | None = None
+
+
+class FieldVerificationRequest(BaseModel):
+    field_verification_notes: str = Field(min_length=3)
+    officer_remarks: str | None = None
+    to_status: str | None = None
+    to_stage: str | None = None
+    requested_documents: list[str] | None = None
+    boundary_verified: bool | None = None
+
+
+class ComplaintCreateRequest(BaseModel):
+    applicant_name: str = Field(min_length=2)
+    contact_number: str = Field(min_length=6)
+    residential_address: str = Field(min_length=4)
+    category: str = "delay_in_verification"
+    description: str = Field(min_length=10)
+    claim_number_ref: str | None = None
+    state_id: int | None = None
+    district_id: int | None = None
+    block_id: int | None = None
+    village_id: int | None = None
+    priority: str = "Medium"
+    supporting_document_ids: list[int] = Field(default_factory=list)
+
+
+class ComplaintUpdateRequest(BaseModel):
+    status: str | None = None
+    priority: str | None = None
+    officer_remarks: str | None = None
+    resolution_notes: str | None = None
+    assigned_officer_id: int | None = None
 
 
 class ClaimCreateRequest(BaseModel):

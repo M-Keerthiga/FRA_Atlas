@@ -25,16 +25,34 @@ router = APIRouter(tags=["geography"])
 
 
 @router.get("/api/states")
-def list_states(db: Session = Depends(get_db)) -> dict[str, Any]:
+def list_states(
+    fra_only: bool = Query(default=False),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    from sqlalchemy import func
+
     states = db.query(State).order_by(State.name.asc()).all()
     mpr_by_state = {
         m.state_id: m
         for m in db.query(MprStateReport).filter(MprStateReport.is_total_row.is_(False)).all()
         if m.state_id is not None
     }
+    dist_counts = dict(db.query(District.state_id, func.count(District.id)).group_by(District.state_id).all())
+    vlg_counts = dict(
+        db.query(District.state_id, func.count(Village.id))
+        .join(Block, Block.district_id == District.id)
+        .join(Village, Village.block_id == Block.id)
+        .group_by(District.state_id)
+        .all()
+    )
     items = []
     for s in states:
         mpr = mpr_by_state.get(s.id)
+        d_cnt = int(dist_counts.get(s.id, 0))
+        v_cnt = int(vlg_counts.get(s.id, 0))
+        has_fra = bool((mpr and (mpr.total_claims_received or 0) > 0) or d_cnt > 0)
+        if fra_only and (d_cnt == 0 or not has_fra):
+            continue
         items.append({
             "id": s.id,
             "code": s.code,
@@ -47,6 +65,9 @@ def list_states(db: Session = Depends(get_db)) -> dict[str, Any]:
             "total_titles_distributed": mpr.total_titles_distributed if mpr else None,
             "pct_disposed": float(mpr.pct_disposed) if mpr and mpr.pct_disposed is not None else None,
             "remarks": mpr.remarks if mpr else None,
+            "districts_count": d_cnt,
+            "villages_count": v_cnt,
+            "has_fra_records": has_fra,
         })
     return {"items": items, "count": len(items)}
 
@@ -54,16 +75,30 @@ def list_states(db: Session = Depends(get_db)) -> dict[str, Any]:
 @router.get("/api/districts")
 def list_districts(
     state_id: int | None = Query(default=None),
+    fra_only: bool = Query(default=False),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
+    from sqlalchemy import func
+
     q = db.query(District, State).join(State, State.id == District.state_id)
     if state_id is not None:
         q = q.filter(District.state_id == state_id)
     sheets = {fs.district_id: fs for fs in db.query(DistrictFactSheet).all()}
+    vlg_counts = dict(
+        db.query(Block.district_id, func.count(Village.id))
+        .join(Village, Village.block_id == Block.id)
+        .group_by(Block.district_id)
+        .all()
+    )
+    claim_counts = dict(db.query(FraClaim.district_id, func.count(FraClaim.id)).group_by(FraClaim.district_id).all())
 
     items = []
     for d, s in q.order_by(District.name.asc()).all():
         fs = sheets.get(d.id)
+        v_cnt = int(vlg_counts.get(d.id, 0))
+        c_cnt = int(claim_counts.get(d.id, 0))
+        if fra_only and v_cnt == 0 and c_cnt == 0 and not fs:
+            continue
         items.append({
             "id": d.id,
             "state_id": d.state_id,
@@ -77,6 +112,7 @@ def list_districts(
             "fra_potential_villages": d.fra_potential_villages,
             "potential_ifr_sqkm": float(d.potential_ifr_sqkm) if d.potential_ifr_sqkm is not None else None,
             "potential_cfr_sqkm": float(d.potential_cfr_sqkm) if d.potential_cfr_sqkm is not None else None,
+            "villages_count": v_cnt,
             "fact_sheet": {
                 "blocks_count": fs.blocks_count,
                 "gps_count": fs.gps_count,
@@ -99,15 +135,26 @@ def list_districts(
 def list_blocks(
     district_id: int | None = Query(default=None),
     state_id: int | None = Query(default=None),
+    fra_only: bool = Query(default=False),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
+    from sqlalchemy import func
+
     q = db.query(Block, District).join(District, District.id == Block.district_id)
     if district_id is not None:
         q = q.filter(Block.district_id == district_id)
     if state_id is not None:
         q = q.filter(District.state_id == state_id)
-    items = [
-        {
+    vlg_counts = dict(db.query(Village.block_id, func.count(Village.id)).group_by(Village.block_id).all())
+    claim_counts = dict(db.query(FraClaim.block_id, func.count(FraClaim.id)).group_by(FraClaim.block_id).all())
+
+    items = []
+    for b, d in q.order_by(Block.name.asc()).all():
+        v_cnt = int(vlg_counts.get(b.id, 0))
+        c_cnt = int(claim_counts.get(b.id, 0))
+        if fra_only and v_cnt == 0 and c_cnt == 0:
+            continue
+        items.append({
             "id": b.id,
             "district_id": b.district_id,
             "district_name": d.name,
@@ -115,9 +162,8 @@ def list_blocks(
             "lgd_code": b.lgd_code,
             "centroid_lat": b.centroid_lat,
             "centroid_lon": b.centroid_lon,
-        }
-        for b, d in q.order_by(Block.name.asc()).all()
-    ]
+            "villages_count": v_cnt,
+        })
     return {"items": items, "count": len(items)}
 
 

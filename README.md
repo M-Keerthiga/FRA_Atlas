@@ -234,9 +234,41 @@ Open the local URL provided by Vite, normally `http://localhost:5173`.
 
 ### Quick Verification Commands
 
-- **Backend tests**: `.venv-310\Scripts\python.exe -m pytest -v tests/test_fra_atlas.py` (inside `backend/`)
-- **Backend API**: `.venv-310\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000` (inside `backend/`)
+- **Backend**: `.venv-1\Scripts\python.exe -m pytest -v tests/test_fra_atlas.py` (or `.venv\Scripts\python.exe`, inside `backend/`)
+- **Backend API**: `.venv-1\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000` (inside `backend/`)
 - **Frontend**: `npm run dev` or `npm run build` (inside `frontend/`)
+
+## Three-Portal Role Architecture & Real-Time Sync
+
+The login screen (`/login`) provides three role-scoped portals backed by FastAPI RBAC and WebSocket live sync (`/api/ws/events`):
+
+1. **Super Admin** (`/`, `/atlas`, `/admin`, etc.)
+   - Country-wide monitoring (`analytics`, `MPR July 2025`, district/block breakdown, delayed claims >30 days, Block Officer audit trail).
+   - User governance at `/admin`: create Block Officers, assign single or multiple blocks (`officer_block_assignments`), activate/deactivate accounts, monitor citizen submissions and grievances.
+2. **Viewer / Applicant** (`/portal`)
+   - Self-registration at `/login` (`POST /api/auth/register-applicant`), FRA guidelines/FAQs, IFR/CFR/CR claim submission with file uploads, private application tracking + document resubmission, grievance submission/tracking, and public FRA statistics.
+   - Enforces strict privacy: applicants can only access their own claims, complaints, and uploaded files.
+3. **Block Officer** (`/block-portal`, `/atlas`, `/claims`)
+   - Scoped strictly to the officer's assigned block(s) with multi-block switcher when multiple blocks are assigned; cross-block API queries return HTTP `403`.
+   - Includes field verification recording, document checklist verification, missing-document requests, village progress monitoring, block grievance handling, and embedded 3D block GIS map. Cannot bypass DLC final approval/rejection (`403`).
+
+### Development Demo Accounts (Usernames Only)
+
+Check or configure passwords securely in `backend/.env` or `backend/app/services/dataset_ingestion.py` and `backend/scripts/apply_portal_migration.py` (never commit production credentials):
+
+- Super Admin: `admin`
+- Multi-Block Officer (Araku Valley & Paderu): `officer_araku`
+- Single-Block Officer (Talcher): `officer_talcher`
+- Viewer / Applicant: `applicant_demo` (or register a new account via the Viewer / Applicant portal)
+
+## 3D GIS Map & Terrain Providers
+
+`AtlasMap.tsx` renders MapLibre GL JS with `terrain` and 3D `fill-extrusion` buildings:
+
+- **Elevation / DEM**: Open AWS Terrain Tiles (`s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png`) by default, or MapTiler `terrain-rgb-v2` when `VITE_MAPTILER_KEY` is configured in `frontend/.env`.
+- **Satellite Imagery**: Esri World Imagery (`maxzoom: 16`) with `2D`/`3D` pitch & terrain exaggeration controls (`1.0x`–`2.8x`), live cursor DEM elevation readout, and `hillshade` relief.
+- **3D Buildings & Vector Overlays**: OpenFreeMap Planet vector tiles (`tiles.openfreemap.org/planet`, `maxzoom: 14`) for 3D extruded building footprints (`render_height`), waterways, transportation roads, agricultural landuse contours, and mountain/place labels — available in both Satellite+3D and Street 3D views.
+- **Geographical Filtering**: `State -> District -> Block -> Village` cascades use `?fra_only=true` to display only locations with verified FRA records/boundaries in PostgreSQL/PostGIS (`EPSG:4326`).
 
 ## Data Integrity and Limitations
 

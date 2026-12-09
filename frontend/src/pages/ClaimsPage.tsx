@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { API_ORIGIN, api, extractApiError } from "../services/api";
 import { useAuth } from "../contexts/AuthContext";
+import { useRealtime } from "../contexts/RealtimeContext";
 import { useToast } from "../contexts/ToastContext";
 import { ClaimItem } from "../types";
 
@@ -121,6 +122,7 @@ const VALID_TRANSITIONS = [
 
 export const ClaimsPage: React.FC = () => {
   const { canDecide } = useAuth();
+  const { claimsVersion } = useRealtime();
   const { pushToast } = useToast();
   const [claims, setClaims] = useState<ClaimItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -188,7 +190,7 @@ export const ClaimsPage: React.FC = () => {
   useEffect(() => {
     loadClaims();
     loadRegistry();
-  }, [loadClaims, loadRegistry]);
+  }, [loadClaims, loadRegistry, claimsVersion]);
 
   const openDetail = async (claimId: number) => {
     try {

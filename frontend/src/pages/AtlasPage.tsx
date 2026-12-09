@@ -34,6 +34,7 @@ import {
 } from "recharts";
 import { AtlasMap, LayerFeatureCollection, MapToolMode } from "../components/AtlasMap";
 import { API_ORIGIN, api, extractApiError } from "../services/api";
+import { useRealtime } from "../contexts/RealtimeContext";
 import { useToast } from "../contexts/ToastContext";
 import { BlockItem, ClaimItem, DashboardSummary, DistrictItem, StateItem, VillageItem } from "../types";
 
@@ -77,6 +78,7 @@ const PIE_COLORS = ["#10b981", "#f59e0b", "#38bdf8", "#a855f7", "#64748b"];
 export const AtlasPage: React.FC = () => {
   const { t } = useTranslation();
   const { pushToast } = useToast();
+  const { claimsVersion } = useRealtime();
 
   // Geo dropdown cascade
   const [states, setStates] = useState<StateItem[]>([]);
@@ -97,8 +99,8 @@ export const AtlasPage: React.FC = () => {
     village_id?: number;
   }>({});
 
-  // Map view & layers
-  const [viewMode, setViewMode] = useState<"2d" | "3d">("2d");
+  // Map view & layers (3D topographic terrain enabled by default)
+  const [viewMode, setViewMode] = useState<"2d" | "3d">("3d");
   const [layerCatalog, setLayerCatalog] = useState<LayerMeta[]>([]);
   const [enabledLayers, setEnabledLayers] = useState<Record<string, boolean>>({
     states: true,
@@ -188,15 +190,15 @@ export const AtlasPage: React.FC = () => {
     []
   );
 
-  // Initial load of states, layer catalog, schemes, and initial national scope
+  // Initial load of FRA-relevant states, layer catalog, schemes, and initial national scope
   useEffect(() => {
-    api.get<{ items: StateItem[] }>("/api/states").then((r) => setStates(r.data.items || []));
+    api.get<{ items: StateItem[] }>("/api/states", { params: { fra_only: true } }).then((r) => setStates(r.data.items || []));
     api.get<{ items: LayerMeta[] }>("/api/gis/layers").then((r) => setLayerCatalog(r.data.items || []));
     api.get<{ items: SchemeRow[] }>("/api/schemes").then((r) => setSchemes(r.data.items || []));
     loadScopeBoundary({});
   }, [loadScopeBoundary]);
 
-  // Reactive cascading handlers
+  // Reactive cascading handlers (only FRA-associated locations)
   const handleStateChange = useCallback(
     (stateId: string) => {
       setSelectedStateId(stateId);
@@ -209,7 +211,7 @@ export const AtlasPage: React.FC = () => {
       if (stateId) {
         const sid = Number(stateId);
         api
-          .get<{ items: DistrictItem[] }>("/api/districts", { params: { state_id: sid } })
+          .get<{ items: DistrictItem[] }>("/api/districts", { params: { state_id: sid, fra_only: true } })
           .then((r) => setDistricts(r.data.items || []));
         setAppliedFilter({ state_id: sid });
         loadScopeBoundary({ state_id: sid });
@@ -233,7 +235,7 @@ export const AtlasPage: React.FC = () => {
       if (districtId) {
         const did = Number(districtId);
         api
-          .get<{ items: BlockItem[] }>("/api/blocks", { params: { district_id: did } })
+          .get<{ items: BlockItem[] }>("/api/blocks", { params: { district_id: did, fra_only: true } })
           .then((r) => setBlocks(r.data.items || []));
         setAppliedFilter({ state_id: sid, district_id: did });
         loadScopeBoundary({ state_id: sid, district_id: did });
@@ -346,7 +348,7 @@ export const AtlasPage: React.FC = () => {
 
   useEffect(() => {
     fetchContextData();
-  }, [fetchContextData]);
+  }, [fetchContextData, claimsVersion]);
 
   // Load GeoJSON data for active layers
   useEffect(() => {
@@ -368,7 +370,7 @@ export const AtlasPage: React.FC = () => {
         return next;
       });
     });
-  }, [enabledLayers, appliedFilter]);
+  }, [enabledLayers, appliedFilter, claimsVersion]);
 
   const handleMapClick = async (lngLat: [number, number]) => {
     const nextCoords = [...measureCoords, lngLat];

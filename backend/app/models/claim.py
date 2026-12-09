@@ -18,6 +18,9 @@ class FraClaim(Base):
     applicant_name = Column(Text, nullable=False)
     spouse_name = Column(Text, nullable=True)
     father_or_mother_name = Column(Text, nullable=True)
+    contact_number = Column(Text, nullable=True)
+    residential_address = Column(Text, nullable=True)
+    gram_sabha_name = Column(Text, nullable=True)
     household_id = Column(Text, nullable=True)
     claimant_category = Column(Text, nullable=True)  # FDST, OTFD, PVTG, Community
     tribe_or_community = Column(Text, nullable=True)
@@ -39,10 +42,13 @@ class FraClaim(Base):
     processing_stage = Column(Text, nullable=False, default="frc_filed")
 
     land_area_claimed_ha = Column(Numeric, nullable=True)
+    area_unit = Column(Text, nullable=False, server_default="'ha'")
     area_habitation_ha = Column(Numeric, nullable=True)
     area_cultivation_ha = Column(Numeric, nullable=True)
     survey_number = Column(Text, nullable=True)
     compartment_number = Column(Text, nullable=True)
+    claim_description = Column(Text, nullable=True)
+    location_description = Column(Text, nullable=True)
 
     latitude = Column(Float, nullable=True)
     longitude = Column(Float, nullable=True)
@@ -59,7 +65,12 @@ class FraClaim(Base):
     returned_reason = Column(Text, nullable=True)
 
     missing_documents = Column(JSON, nullable=True)
+    requested_documents = Column(JSON, nullable=True)
     evidence_submitted = Column(JSON, nullable=True)
+
+    field_verification_notes = Column(Text, nullable=True)
+    field_verified_at = Column(DateTime(timezone=True), nullable=True)
+    field_verified_by_user_id = Column(BigInteger, ForeignKey("users.id"), nullable=True)
 
     priority_score = Column(Float, nullable=True)
     priority_category = Column(Text, nullable=True)  # High, Medium, Low

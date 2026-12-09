@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..db import get_db
-from ..models import AuditLog, User
+from ..models import AuditLog, OfficerBlockAssignment, User
 
 ROLES = [
     "super_admin",
@@ -19,6 +19,7 @@ ROLES = [
     "district_officer",
     "block_officer",
     "gram_sabha_user",
+    "applicant",
     "readonly_user",
 ]
 
@@ -32,14 +33,42 @@ WRITE_ROLES = {
     "gram_sabha_user",
 }
 
+# Only DLC (District Officer), State Admin/Officer, or Super/System Admin can issue final approved/rejected orders under FRA 2006 Section 6.
 DECISION_ROLES = {
     "super_admin",
     "system_admin",
     "state_admin",
     "state_officer",
     "district_officer",
-    "block_officer",
 }
+
+ADMIN_ROLES = {"super_admin", "system_admin", "state_admin", "state_officer"}
+VIEWER_PORTAL_ROLES = {"applicant", "readonly_user"}
+
+
+def get_portal_type(role: str) -> str:
+    if role in {"super_admin", "system_admin", "state_admin", "state_officer", "district_officer"}:
+        return "super_admin"
+    if role in {"block_officer", "gram_sabha_user"}:
+        return "block_officer"
+    return "viewer_applicant"
+
+
+def get_user_assigned_block_ids(db: Session, user: Optional[User]) -> list[int]:
+    if not user:
+        return []
+    ids: list[int] = []
+    if user.assigned_block_id is not None:
+        ids.append(int(user.assigned_block_id))
+    rows = (
+        db.query(OfficerBlockAssignment.block_id)
+        .filter(OfficerBlockAssignment.user_id == user.id)
+        .all()
+    )
+    for (bid,) in rows:
+        if bid is not None and int(bid) not in ids:
+            ids.append(int(bid))
+    return ids
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -122,28 +151,43 @@ def require_roles(*allowed_roles: str):
     return _checker
 
 
-def enforce_claim_geo_scope(claim: Any, user: Optional[User]) -> None:
-    if not user or user.role in {"super_admin", "system_admin", "readonly_user"}:
+def enforce_claim_geo_scope(claim: Any, user: Optional[User], db: Optional[Session] = None) -> None:
+    if not user or user.role in {"super_admin", "system_admin"}:
+        return
+    if user.role in VIEWER_PORTAL_ROLES:
+        if getattr(claim, "created_by_user_id", None) != user.id:
+            raise HTTPException(status_code=403, detail="Access denied to another applicant's private claim record.")
         return
     if user.role in {"state_admin", "state_officer"} and user.assigned_state_id and claim.state_id != user.assigned_state_id:
         raise HTTPException(status_code=403, detail="Access denied outside assigned state")
     if user.role == "district_officer" and user.assigned_district_id and claim.district_id != user.assigned_district_id:
         raise HTTPException(status_code=403, detail="Access denied outside assigned district")
-    if user.role == "block_officer" and user.assigned_block_id and claim.block_id != user.assigned_block_id:
-        raise HTTPException(status_code=403, detail="Access denied outside assigned block")
+    if user.role == "block_officer":
+        allowed_blocks = get_user_assigned_block_ids(db, user) if db is not None else (
+            [int(user.assigned_block_id)] if user.assigned_block_id else []
+        )
+        if not allowed_blocks or claim.block_id not in allowed_blocks:
+            raise HTTPException(status_code=403, detail="Access denied outside assigned block(s)")
     if user.role == "gram_sabha_user" and user.assigned_village_id and claim.village_id != user.assigned_village_id:
         raise HTTPException(status_code=403, detail="Access denied outside assigned village")
 
 
-def apply_claim_geo_filter(query: Any, model: Any, user: Optional[User]) -> Any:
+def apply_claim_geo_filter(query: Any, model: Any, user: Optional[User], db: Optional[Session] = None) -> Any:
     if not user or user.role in {"super_admin", "system_admin", "readonly_user"}:
         return query
+    if user.role == "applicant":
+        return query.filter(model.created_by_user_id == user.id)
     if user.role in {"state_admin", "state_officer"} and user.assigned_state_id:
         return query.filter(model.state_id == user.assigned_state_id)
     if user.role == "district_officer" and user.assigned_district_id:
         return query.filter(model.district_id == user.assigned_district_id)
-    if user.role == "block_officer" and user.assigned_block_id:
-        return query.filter(model.block_id == user.assigned_block_id)
+    if user.role == "block_officer":
+        allowed_blocks = get_user_assigned_block_ids(db, user) if db is not None else (
+            [int(user.assigned_block_id)] if user.assigned_block_id else []
+        )
+        if not allowed_blocks:
+            return query.filter(model.id == -1)
+        return query.filter(model.block_id.in_(allowed_blocks))
     if user.role == "gram_sabha_user" and user.assigned_village_id:
         return query.filter(model.village_id == user.assigned_village_id)
     return query

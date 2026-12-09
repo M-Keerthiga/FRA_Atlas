@@ -7,8 +7,9 @@ from .village import Village
 from .data_source import DataSource
 from .fra_statistics import FraStatistics
 from .mpr_report import MprStateReport, DistrictFactSheet
-from .user import User, AuditLog
+from .user import User, OfficerBlockAssignment, AuditLog
 from .claim import FraClaim, ClaimStageHistory
+from .complaint import Complaint, ComplaintHistory
 from .community import Community
 from .gis_feature import GisFeature
 from .document import DocumentRecord
@@ -28,9 +29,12 @@ __all__ = [
     "MprStateReport",
     "DistrictFactSheet",
     "User",
+    "OfficerBlockAssignment",
     "AuditLog",
     "FraClaim",
     "ClaimStageHistory",
+    "Complaint",
+    "ComplaintHistory",
     "Community",
     "GisFeature",
     "DocumentRecord",

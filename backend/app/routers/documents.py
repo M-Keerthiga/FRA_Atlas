@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.core.security import WRITE_ROLES, get_optional_user, record_audit_log, require_roles
+from app.core.security import WRITE_ROLES, enforce_claim_geo_scope, get_optional_user, record_audit_log, require_roles
 from app.db import get_db
 from app.models import District, DocumentRecord, FraClaim, MprStateReport, Notification, State, User
 from app.schemas import DocumentVerifyRequest
@@ -271,19 +271,46 @@ def reprocess_document(
     return _serialize_doc(doc)
 
 
+def _enforce_doc_access(doc: DocumentRecord, current_user: User | None, db: Session) -> None:
+    if doc.original_filename == "MPR July 2025.pdf":
+        return
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required to access private documents.")
+    if current_user.role in {"super_admin", "system_admin", "state_admin", "state_officer"}:
+        return
+    if doc.claim_id:
+        claim = db.query(FraClaim).filter(FraClaim.id == doc.claim_id).first()
+        if claim:
+            enforce_claim_geo_scope(claim, current_user, db=db)
+            return
+    if current_user.role in {"applicant", "readonly_user"}:
+        if doc.uploaded_by_user_id != current_user.id:
+            raise HTTPException(status_code=403, detail="Access denied to another applicant's private document.")
+
+
 @router.get("/api/documents/{doc_id}")
-def get_document(doc_id: int, db: Session = Depends(get_db)) -> dict[str, Any]:
+def get_document(
+    doc_id: int,
+    db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user),
+) -> dict[str, Any]:
     doc = db.query(DocumentRecord).filter(DocumentRecord.id == doc_id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found.")
+    _enforce_doc_access(doc, current_user, db)
     return _serialize_doc(doc)
 
 
 @router.get("/api/documents/{doc_id}/file")
-def download_document_file(doc_id: int, db: Session = Depends(get_db)):
+def download_document_file(
+    doc_id: int,
+    db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user),
+):
     doc = db.query(DocumentRecord).filter(DocumentRecord.id == doc_id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found.")
+    _enforce_doc_access(doc, current_user, db)
     path = Path(doc.storage_path)
     if not path.exists():
         # Fallback check

@@ -259,3 +259,164 @@ def test_gis_boundary_and_layers():
     assert len(layers_resp.json()["items"]) >= 14
 
 
+def test_three_portals_sync_complaints_and_block_isolation():
+    # 1. Verify fra_only cascading hierarchy never returns empty states/districts/blocks
+    fra_states = client.get("/api/states?fra_only=true").json()["items"]
+    assert len(fra_states) == 21
+    ap = next(s for s in fra_states if s["name"] == "Andhra Pradesh")
+    ap_dists = client.get(f"/api/districts?state_id={ap['id']}&fra_only=true").json()["items"]
+    asr = next(d for d in ap_dists if "Alluri" in d["name"])
+    asr_blks = client.get(f"/api/blocks?district_id={asr['id']}&fra_only=true").json()["items"]
+    assert len(asr_blks) >= 2
+    araku_blk = next(b for b in asr_blks if b["name"] == "Araku Valley")
+    araku_vlgs = client.get(f"/api/villages?block_id={araku_blk['id']}").json()["items"]
+    assert len(araku_vlgs) >= 1
+
+    # 2. Verify 3 portals auth payloads
+    admin_tok = _login("admin", "FraAdmin@2025")
+    araku_off_tok = _login("officer_araku", "FraBlock@2025")
+    talcher_off_tok = _login("block_talcher", "FraBlock@2025")
+    app_tok = _login("applicant_demo", "FraApplicant@2025")
+    viewer_tok = _login("viewer", "FraViewer@2025")
+
+    araku_me = client.get("/api/auth/me", headers={"Authorization": f"Bearer {araku_off_tok}"}).json()
+    assert araku_me["portal_type"] == "block_officer"
+    assert len(araku_me["assigned_blocks"]) >= 2
+
+    # 3. Applicant submits claim into Araku Valley Block -> syncs to Araku Block Officer & Super Admin
+    sub_res = client.post(
+        "/api/applicant/claims",
+        headers={"Authorization": f"Bearer {app_tok}"},
+        json={
+            "claim_type": "IFR",
+            "applicant_name": "Rama Rao Portal Test",
+            "contact_number": "9876543210",
+            "residential_address": "Araku Hamlet, ASR District",
+            "state_id": ap["id"],
+            "district_id": asr["id"],
+            "block_id": araku_blk["id"],
+            "village_id": araku_vlgs[0]["id"],
+            "area_claimed": 2.0,
+            "area_unit": "acres",
+            "claim_description": "Self-cultivation on ancestral forest plot prior to 2005.",
+            "occupied_before_cutoff": True,
+        },
+    )
+    assert sub_res.status_code == 201, sub_res.text
+    claim = sub_res.json()["claim"]
+    claim_id = claim["id"]
+    claim_num = claim["claim_number"]
+
+    # Create a complaint linked to the claim
+    cmp_res = client.post(
+        "/api/complaints",
+        headers={"Authorization": f"Bearer {app_tok}"},
+        json={
+            "applicant_name": "Rama Rao Portal Test",
+            "contact_number": "9876543210",
+            "residential_address": "Araku Hamlet, ASR District",
+            "category": "delay_in_verification",
+            "description": "Requesting FRC site verification date confirmation.",
+            "claim_number_ref": claim_num,
+        },
+    )
+    assert cmp_res.status_code == 201, cmp_res.text
+    cmp_id = cmp_res.json()["complaint"]["id"]
+
+    try:
+        # Other viewer CANNOT see applicant_demo's private claim or complaint
+        other_app_claims = client.get("/api/applicant/claims", headers={"Authorization": f"Bearer {viewer_tok}"}).json()["items"]
+        assert all(c["id"] != claim_id for c in other_app_claims)
+        other_view_detail = client.get(f"/api/claims/{claim_id}", headers={"Authorization": f"Bearer {viewer_tok}"})
+        assert other_view_detail.status_code == 403
+        other_cmps = client.get("/api/complaints", headers={"Authorization": f"Bearer {viewer_tok}"}).json()["items"]
+        assert all(cp["id"] != cmp_id for cp in other_cmps)
+
+        # Talcher Block Officer CANNOT access Araku Valley overview or Araku claim (403!)
+        cross_blk = client.get(
+            f"/api/block-officer/overview?block_id={araku_blk['id']}",
+            headers={"Authorization": f"Bearer {talcher_off_tok}"},
+        )
+        assert cross_blk.status_code == 403
+        cross_claim = client.get(f"/api/claims/{claim_id}", headers={"Authorization": f"Bearer {talcher_off_tok}"})
+        assert cross_claim.status_code == 403
+
+        # Araku Block Officer CAN see both the claim and complaint in Araku overview
+        araku_ov = client.get(
+            f"/api/block-officer/overview?block_id={araku_blk['id']}",
+            headers={"Authorization": f"Bearer {araku_off_tok}"},
+        )
+        assert araku_ov.status_code == 200
+        assert any(c["id"] == claim_id for c in araku_ov.json()["claims"])
+        assert any(cp["id"] == cmp_id for cp in araku_ov.json()["complaints"])
+
+        # Block Officer CANNOT bypass DLC to unilaterally approve a claim (403!)
+        illegal_approve = client.post(
+            f"/api/claims/{claim_id}/stage",
+            headers={"Authorization": f"Bearer {araku_off_tok}"},
+            json={"to_status": "approved", "remarks": "Attempted unilateral approval"},
+        )
+        assert illegal_approve.status_code == 403
+
+        # Block Officer records field verification & requests document -> Applicant sees it immediately
+        fv_res = client.post(
+            f"/api/claims/{claim_id}/field-verification",
+            headers={"Authorization": f"Bearer {araku_off_tok}"},
+            json={
+                "field_verification_notes": "Site inspected with FRC members; plot demarcated.",
+                "to_status": "returned_for_correction",
+                "requested_documents": ["Gram Sabha Resolution"],
+                "boundary_verified": True,
+            },
+        )
+        assert fv_res.status_code == 200
+        assert fv_res.json()["claim"]["requested_documents"] == ["Gram Sabha Resolution"]
+
+        # Applicant submits requested clarification -> moves back to under_verification
+        corr_res = client.post(
+            f"/api/applicant/claims/{claim_id}/correction",
+            headers={"Authorization": f"Bearer {app_tok}"},
+            json={"remarks": "Attached signed Gram Sabha resolution.", "evidence_submitted": ["Gram Sabha Resolution"]},
+        )
+        assert corr_res.status_code == 200
+        assert corr_res.json()["claim"]["claim_status"] == "under_verification"
+
+        # Block Officer updates complaint -> Super Admin sees everything
+        upd_cmp = client.patch(
+            f"/api/complaints/{cmp_id}",
+            headers={"Authorization": f"Bearer {araku_off_tok}"},
+            json={"status": "resolved", "resolution_notes": "FRC site visit completed."},
+        )
+        assert upd_cmp.status_code == 200
+
+        admin_ov = client.get("/api/admin/overview", headers={"Authorization": f"Bearer {admin_tok}"})
+        assert admin_ov.status_code == 200
+        assert any(c["id"] == claim_id for c in admin_ov.json()["recent_applicant_submissions"])
+        assert any(cp["id"] == cmp_id and cp["status"] == "resolved" for cp in admin_ov.json()["complaints"])
+
+        # WebSocket realtime channel connects and sends initial heartbeat payload
+        with client.websocket_connect(f"/api/ws/events?token={admin_tok}") as ws:
+            hello = ws.receive_json()
+            assert hello["event"] == "connected"
+            assert hello["portal_type"] == "super_admin"
+
+        # GIS polygon/point layers return valid GeoJSON FeatureCollections
+        dist_gis = client.get("/api/gis/layers/districts", headers={"Authorization": f"Bearer {admin_tok}"})
+        assert dist_gis.status_code == 200
+        assert dist_gis.json()["type"] == "FeatureCollection"
+        vlg_gis = client.get("/api/gis/layers/villages", headers={"Authorization": f"Bearer {admin_tok}"})
+        assert vlg_gis.status_code == 200
+        assert vlg_gis.json()["type"] == "FeatureCollection"
+    finally:
+        client.delete(f"/api/claims/{claim_id}", headers={"Authorization": f"Bearer {admin_tok}"})
+        from app.db import SessionLocal
+        from app.models import Complaint
+
+        with SessionLocal() as db:
+            db.query(Complaint).filter(
+                Complaint.description == "Requesting FRC site verification date confirmation."
+            ).delete(synchronize_session=False)
+            db.commit()
+
+
+
